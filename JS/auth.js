@@ -1,5 +1,5 @@
-const formCadastro = document.getElementById("formCadastro");
-
+const formCadastro = document.getElementById("FormCadastro");
+const mensagem = document.getElementById("mensagemCadastro");
 // CRIA UMA VARIÁVEL PARA RECEBER A URL DA REQUISIÇÃO API
 const API_URL = "http://localhost:3000" 
 
@@ -7,12 +7,12 @@ const API_URL = "http://localhost:3000"
 // use o link do render para produção quando publicar o site
 
 if(formCadastro){
-    formCadastro.addEventListener("submit", function(evento){
+    formCadastro.addEventListener("submit", async function(evento){
         evento.preventDefault() // evita que o form atualize a página
 
         const nome = document.getElementById("nomeCadastro").value;
         const email = document.getElementById("emailCadastro").value;
-        const senha = document.getElementById("senhaCdastro").value;
+        const senha = document.getElementById("senhaCadastro").value;
         const confirmarSenha = document.getElementById("confirmarSenhaCadastro").value;
         const mensagem = document.getElementById("mensagemCadastro")
 
@@ -29,29 +29,31 @@ if(formCadastro){
             mensagem.textContent = "As senhas não são iguais"
             return
         }
-    })
+    
     try{
         //Enviar os dados para o servidor
-        const resposta = fetch(`${API_URL}/cadastro`, {
+        const resposta = await fetch(`${API_URL}/cadastro`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({nome,email,senha})           
         });
 
         // Lê a resposta como objeto JS
-        const dados = resposta.json();
+        const dados = await resposta.json();
 
        // Exibe mensagem de sucesso JS
        mensagem.textContent = dados.mensagem || dados.erro
 
        // 200 - 299 = sucesso > limpa o form
        if(resposta.ok){
-        formCadastro.resert()
+        formCadastro.reset()
        }
 
     } catch(erro){
         mensagem.textContent = erro
     }
+
+ })
 }
 
 const formLogin = document.getElementById("formLogin")
@@ -66,6 +68,7 @@ if(formLogin){
         const senha = document.getElementById("senhaLogin").value;
         const mensagem = document.getElementById("mensagemLogin");
         mensagem.textContent = ""; // Apaga mensagem no parágrafo
+        
 
         // VALIDAÇÃO DE CAMPOS OBRIGATÓRIOS
         if(!email || !senha){
@@ -87,12 +90,13 @@ if(formLogin){
             const dados = await resposta.json();
 
             // Exibe a mensagem de sucesso ou erro retornada pelo API
-            mensagem.textContent = dados.mensagem
+            mensagem.textContent = dados.mensagem || dados.erro
 
             // Login OK -> redireciona para página de cursos
             if(resposta.ok){
-                window.location.href("../PAGES/cursos.html")
+                window.location.href = "../PAGES/cursos.html";
             }
+
         } catch(erro){
             console.erro(erro);
             mensagem.textContent = "Erro ao conectar com o servidor!"
