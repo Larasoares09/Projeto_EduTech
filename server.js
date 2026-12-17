@@ -56,15 +56,26 @@ app.use(session(sessionConfig))
 // 6 - Define a rota do tipo POST "/contato"
 // Quando o form enviar dados para /contato, 
 // essa função executa 
-app.post("/contato",(req,res) => {
-    // 7 - req-body contém os 
-    // dados enviados pelo form (nome,email,mensagem)
-    console.log(req.body);   
-        // Mostra os dados no terminal pra você ver
-    
-    // 8 - Envia uma resposta de volta para o navegador
-    res.send("Mensagem recebida com sucesso!");
-    }); 
+app.post("/contato", async(req,res) => {
+     try{
+        const {nome,email,mensagem} = req.body;
+        // Valida os campos e evita textos apenas com espaços
+        if(typeof nome !== "string" || typeof email !== "string" ||
+           typeof mensagem !== "string" || !nome.trim() ||
+           !email.trim() || !mensagem.trim()){
+            return res.status(400).json({erro: "Preencha todos os campos!"});
+        }
+        // Insere os dados no banco de dados
+        await db.execute(
+            "INSERT INTO tb_contatos(nome,email,mensagem) VALUES(?,?,?)",
+            [nome,email,mensagem]
+        );
+        res.status(201).json({mensagem: "Mensagem enviada com sucesso!"});
+    } catch(erro){
+        console.error(erro);
+        res.status(500).json({erro: "Erro ao enviar mensagem!"});
+    }
+}); 
 
 app.post ("/cadastro", async (req,res)=>{
     try{
@@ -101,11 +112,11 @@ app.post ("/cadastro", async (req,res)=>{
 app.post("/login", async (req,res)=>{
      try{
         const email = req.body.email
-        const senha = req.body.senha
+        const senha = req.body.senha      
 
         if(!email || !senha){
             return res.status(400)
-                .json({mensagem: "Preencha todos os campos"})
+               .json({mensagem: "Preencha todos os campos"})
         }
 
         //Cria um array[rows] e 

@@ -80,7 +80,7 @@ if(formLogin){
             // Envia os dados para o servidor via POST
             const resposta = await fetch(`${API_URL}/login`, {
                 method: "POST",
-                headrs: {"Content-type":"application/json"},
+                headers: {"Content-type":"application/json"},
                 credentials: "include",
                 // Necessárrio para os cookies da sessão funcionarem
                 body: JSON.stringify({email,senha})
@@ -98,7 +98,7 @@ if(formLogin){
             }
 
         } catch(erro){
-            console.erro(erro);
+            console.log(erro);
             mensagem.textContent = "Erro ao conectar com o servidor!"
               // Aparece no parágrafo para o usuário
         }

@@ -44,7 +44,7 @@ function renderizarCursos(lista){
 
         // coloca o conteúdo dentro do CARD de Curso
         card.innerHTML = `
-        <a class="curso" href="../PAGES/detalhes-curso.html">
+         <a class="curso" href="../PAGES/detalhes-curso.html?id=${curso.id}">
             <h3>${curso.titulo}</h3>
             <img src="${curso.img}">
             <p>${curso.descricao}</p>
